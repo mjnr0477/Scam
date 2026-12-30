@@ -44,7 +44,7 @@ async function handle(req, env) {
     ]);
     return json({tabId,ownerUrl:"/tab/"+tabId+"#key="+keyA,inviteUrl:"/tab/"+tabId+"#key="+keyB},201);
   }
-  const tabPath=path.match(/^\/api\/tabs\/([0-9a-f-]+)$/i), entriesPath=path.match(/^\/api\/tabs\/([0-9a-f-]+)\/entries$/i), action=path.match(/^\/api\/tabs\/([0-9a-f-]+)\/entries\/([0-9a-f-]+)\/(confirm|dispute)$/i), profilePath=path.match(/^\/api\/tabs\/([0-9a-f-]+)\/profile$/i);
+  const tabPath=path.match(/^\/api\/tabs\/([0-9a-f-]+)$/i), entriesPath=path.match(/^\/api\/tabs\/([0-9a-f-]+)\/entries$/i), action=path.match(/^\/api\/tabs\/([0-9a-f-]+)\/entries\/([0-9a-f-]+)\/(confirm|dispute)$/i), profilePath=path.match(/^\/api\/tabs\/([0-9a-f-]+)\/profile$/i), deletionPath=path.match(/^\/api\/tabs\/([0-9a-f-]+)\/deletion$/i);
   const u=await identify(req,env); if (!u) return fail("This private link is invalid or has expired.",401);
   if (u.tab_id !== (tabPath?.[1] || entriesPath?.[1] || action?.[1] || profilePath?.[1] || deletionPath?.[1])) return fail("This link does not belong to this tab.",403);
   if (deletionPath && req.method === "POST") {
