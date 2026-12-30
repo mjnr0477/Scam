@@ -19,12 +19,13 @@ async function audit(env, tabId, entryId, actorId, type, details = {}) {
     .bind(makeId(),tabId,entryId,actorId,type,JSON.stringify(details),new Date().toISOString()).run();
 }
 async function getSnapshot(env, u) {
-  const [entries, people] = await Promise.all([
+  const [entries, people, deletion] = await Promise.all([
     env.DB.prepare("SELECT e.id,e.kind,e.amount_minor,e.currency,e.note,e.status,e.created_at,e.updated_at,e.created_by,p.display_name creator_name,cp.display_name confirmed_by_name FROM entries e JOIN participants p ON p.id=e.created_by LEFT JOIN participants cp ON cp.id=e.confirmed_by WHERE e.tab_id=? ORDER BY e.created_at DESC").bind(u.tab_id).all(),
-    env.DB.prepare("SELECT id,display_name FROM participants WHERE tab_id=? ORDER BY created_at").bind(u.tab_id).all()
+    env.DB.prepare("SELECT id,display_name FROM participants WHERE tab_id=? ORDER BY created_at").bind(u.tab_id).all(),
+    env.DB.prepare("SELECT d.requested_by,d.created_at,p.display_name FROM deletion_requests d JOIN participants p ON p.id=d.requested_by WHERE d.tab_id=?").bind(u.tab_id).first()
   ]);
   const balances = calculateBalances(entries.results, u.participant_id);
-  return { tab:{id:u.tab_id,title:u.title,currency:u.currency,status:u.status}, me:{id:u.participant_id,name:u.display_name}, participants:people.results, entries:entries.results, balances };
+  return { tab:{id:u.tab_id,title:u.title,currency:u.currency,status:u.status}, me:{id:u.participant_id,name:u.display_name}, participants:people.results, entries:entries.results, balances, deletionRequest:deletion || null };
 }
 async function handle(req, env) {
   if (req.method === "OPTIONS") return new Response(null,{status:204,headers:CORS});
@@ -45,7 +46,24 @@ async function handle(req, env) {
   }
   const tabPath=path.match(/^\/api\/tabs\/([0-9a-f-]+)$/i), entriesPath=path.match(/^\/api\/tabs\/([0-9a-f-]+)\/entries$/i), action=path.match(/^\/api\/tabs\/([0-9a-f-]+)\/entries\/([0-9a-f-]+)\/(confirm|dispute)$/i), profilePath=path.match(/^\/api\/tabs\/([0-9a-f-]+)\/profile$/i);
   const u=await identify(req,env); if (!u) return fail("This private link is invalid or has expired.",401);
-  if (u.tab_id !== (tabPath?.[1] || entriesPath?.[1] || action?.[1] || profilePath?.[1])) return fail("This link does not belong to this tab.",403);
+  if (u.tab_id !== (tabPath?.[1] || entriesPath?.[1] || action?.[1] || profilePath?.[1] || deletionPath?.[1])) return fail("This link does not belong to this tab.",403);
+  if (deletionPath && req.method === "POST") {
+    const d=await readBody(req);
+    if (d?.action === "request") {
+      const existing=await env.DB.prepare("SELECT requested_by FROM deletion_requests WHERE tab_id=?").bind(u.tab_id).first();
+      if (existing) return fail("A deletion request is already waiting for the other participant.",409);
+      await env.DB.prepare("INSERT INTO deletion_requests(tab_id,requested_by,created_at) VALUES(?,?,?)").bind(u.tab_id,u.participant_id,new Date().toISOString()).run();
+      return json({requested:true});
+    }
+    if (d?.action === "confirm") {
+      const existing=await env.DB.prepare("SELECT requested_by FROM deletion_requests WHERE tab_id=?").bind(u.tab_id).first();
+      if (!existing) return fail("There is no deletion request to confirm.",409);
+      if (existing.requested_by===u.participant_id) return fail("The other participant must confirm deletion.",403);
+      await env.DB.prepare("DELETE FROM tabs WHERE id=?").bind(u.tab_id).run();
+      return json({deleted:true});
+    }
+    return fail("Choose request or confirm.");
+  }
   if (profilePath && req.method === "POST") {
     const d=await readBody(req), name=clean(d?.name,40);
     if (!name) return fail("Enter a name.");
