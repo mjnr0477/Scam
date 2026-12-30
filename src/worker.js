@@ -96,4 +96,11 @@ async function handle(req, env) {
   }
   return fail("Not found.",404);
 }
-export default { async fetch(req,env) { try { const r=await handle(req,env); if (r.status!==404 || new URL(req.url).pathname.startsWith("/api/")) return r; return env.ASSETS.fetch(req); } catch (e) { console.error("Tabwise API error",e?.message||"unknown"); return fail("Something went wrong. Please try again.",500); } } };
+export default { async fetch(req,env) { try { const r=await handle(req,env); if (r.status!==404 || new URL(req.url).pathname.startsWith("/api/")) return r; const asset=await env.ASSETS.fetch(req);
+      const headers=new Headers(asset.headers);
+      headers.set("content-security-policy","default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'");
+      headers.set("referrer-policy","no-referrer");
+      headers.set("x-frame-options","DENY");
+      headers.set("x-content-type-options","nosniff");
+      headers.set("permissions-policy","camera=(), microphone=(), geolocation=()");
+      return new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers}); } catch (e) { console.error("Tabwise API error",e?.message||"unknown"); return fail("Something went wrong. Please try again.",500); } } };
