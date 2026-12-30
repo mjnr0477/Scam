@@ -2,3 +2,5 @@
 .deletion-panel{margin-top:20px;padding-top:16px;border-top:1px solid #e5e9f1}.deletion-panel .dispute{margin-top:8px}
 
 @media print{body{background:#fff}.topbar,footer,.hero,.entry-panel,.tab-head button,.history-head button,.deletion-panel,.privacy-note,.notice{display:none!important}.shell{max-width:none;padding:0}.balance-card,.entry{box-shadow:none;border:1px solid #bbb;background:#fff;color:#111}.balance-card .muted,.balance-caption,.currency-balances{color:#333}.entry{break-inside:avoid}}
+
+button:focus-visible,a:focus-visible{outline:3px solid #8fb1ff;outline-offset:3px}
