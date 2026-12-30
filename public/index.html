@@ -29,7 +29,7 @@
 <div class="balance-card"><div class="muted">CURRENT BALANCE</div><div id="balance-value" class="balance">Loading…</div><div id="balance-caption" class="balance-caption"></div><div id="currency-balances" class="currency-balances"></div></div>
 <div class="panel entry-panel"><h2>Add a record</h2><form id="entry-form"><div class="form-row"><div><label for="entry-kind">Type</label><select id="entry-kind"><option value="iou">I owe them</option><option value="repayment">I paid them back</option></select></div><div><label for="entry-amount">Amount</label><input id="entry-amount" inputmode="decimal" placeholder="0.00" required></div></div><label for="entry-note">Note <span class="muted">optional</span></label><input id="entry-note" maxlength="180" placeholder="What was this for?"><button class="primary full" type="submit">Add for confirmation</button><p class="muted tiny">The other person must confirm before this changes the balance.</p><p id="entry-error" class="error" role="alert"></p></form></div>
 <div class="history-head"><h2>Activity</h2><button id="export-button" class="text-button" type="button">Export CSV</button></div><div id="pending-list"></div><div id="history-list" class="history-list"></div>
-<p class="privacy-note">This is a shared record, not a bank account or payment service. Anyone with your private link can act as you. Keep it private.</p>
+<div id="deletion-panel" class="deletion-panel"></div><p class="privacy-note">This is a shared record, not a bank account or payment service. Anyone with your private link can act as you. Keep it private.</p>
 </section>
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
 </main>
