@@ -45,6 +45,15 @@ test("two participants can create, confirm and settle a tab", { timeout:90000 },
     snapshot=await (await fetch(endpoint,{headers:{authorization:"Bearer "+ownerKey}})).json();
     assert.equal(snapshot.balances.KES,-7500);
     assert.equal(snapshot.entries.length,2);
+    const deletionUrl=endpoint+"/deletion";
+    const requested=await fetch(deletionUrl,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+ownerKey},body:JSON.stringify({action:"request"})});
+    assert.equal(requested.status,200);
+    const selfConfirm=await fetch(deletionUrl,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+ownerKey},body:JSON.stringify({action:"confirm"})});
+    assert.equal(selfConfirm.status,403,"the requester cannot approve their own deletion request");
+    const approved=await fetch(deletionUrl,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+guestKey},body:JSON.stringify({action:"confirm"})});
+    assert.equal(approved.status,200);
+    const gone=await fetch(endpoint,{headers:{authorization:"Bearer "+ownerKey}});
+    assert.equal(gone.status,401,"both-party-approved deletion removes the shared record");
   } finally {
     server.kill("SIGTERM");
   }
