@@ -10,7 +10,7 @@ const runWrangler = (...args) => {
 };
 
 test("two participants can create, confirm and settle a tab", { timeout:90000 }, async () => {
-  runWrangler("d1","execute","tabwise-test","--local","--file=./schema.sql","--config","wrangler.test.toml");
+  runWrangler("d1","migrations","apply","tabwise-test","--local","--config","wrangler.test.toml");
   const server = spawn("npx",["wrangler","dev","--local","--port",String(port),"--config","wrangler.test.toml"],{stdio:"ignore"});
   try {
     let ready = false;
