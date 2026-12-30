@@ -67,8 +67,6 @@ async function handle(req, env) {
   if (profilePath && req.method === "POST") {
     const d=await readBody(req), name=clean(d?.name,40);
     if (!name) return fail("Enter a name.");
-    const duplicate=await env.DB.prepare("SELECT id FROM participants WHERE tab_id=? AND display_name=? AND id<>?").bind(u.tab_id,name,u.participant_id).first();
-    if (duplicate) return fail("That name is already being used in this tab.",409);
     await env.DB.prepare("UPDATE participants SET display_name=? WHERE id=? AND tab_id=?").bind(name,u.participant_id,u.tab_id).run();
     return json({name});
   }
