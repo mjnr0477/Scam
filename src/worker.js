@@ -1,6 +1,6 @@
 import { calculateBalances, isValidMinorAmount } from "./domain.js";
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "content-type,authorization" };
+const CORS = { "x-content-type-options": "nosniff" };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...CORS } });
 const fail = (message, status = 400) => json({ error: message }, status);
 const makeId = () => crypto.randomUUID();
@@ -9,7 +9,7 @@ async function sha(value) { const b = await crypto.subtle.digest("SHA-256", new 
 function clean(v, max = 80) { return String(v ?? "").trim().replace(/[\u0000-\u001f\u007f]/g,"").slice(0,max); }
 async function readBody(req) { try { return await req.json(); } catch { return null; } }
 async function identify(req, env) {
-  const raw = req.headers.get("authorization")?.replace(/^Bearer\s+/i,"") || new URL(req.url).searchParams.get("key");
+  const raw = req.headers.get("authorization")?.replace(/^Bearer\s+/i,"");
   if (!raw || !/^[a-f0-9]{64}$/.test(raw)) return null;
   const row = await env.DB.prepare("SELECT p.id participant_id,p.display_name,p.tab_id,t.title,t.currency,t.status FROM participants p JOIN tabs t ON t.id=p.tab_id WHERE p.capability_hash=?").bind(await sha(raw)).first();
   return row ? { ...row, raw } : null;
