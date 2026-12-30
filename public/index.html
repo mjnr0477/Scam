@@ -18,7 +18,7 @@
 <form id="create-form">
 <label for="your-name">Your name</label><input id="your-name" name="name" maxlength="40" autocomplete="name" placeholder="e.g. Alex" required>
 <label for="tab-title">What is this tab for? <span class="muted">optional</span></label><input id="tab-title" name="title" maxlength="70" placeholder="e.g. Shared expenses">
-<div class="form-row"><div><label for="currency">Currency</label><select id="currency" name="currency"><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option><option>NGN</option><option>UGX</option><option>ZAR</option><option>INR</option><option>GHS</option><option>TZS</option></select></div><button class="primary" type="submit">Create tab <span aria-hidden="true">→</span></button></div>
+<div class="form-row"><div><label for="currency">Currency</label><input id="currency" name="currency" value="KES" maxlength="3" minlength="3" pattern="[A-Za-z]{3}" autocapitalize="characters" aria-describedby="currency-help" required><p id="currency-help" class="muted tiny">Enter a three-letter currency code, such as KES, USD, EUR or JPY.</p></div><button class="primary" type="submit">Create tab <span aria-hidden="true">→</span></button></div>
 <p id="create-error" class="error" role="alert"></p>
 </form>
 </div>
