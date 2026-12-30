@@ -22,6 +22,8 @@ test("two participants can create, confirm and settle a tab", { timeout:90000 },
     const homepage=await fetch(base+"/");
     assert.equal(homepage.status,200);
     assert.match(await homepage.text(),/Start a shared tab/);
+    assert.ok((homepage.headers.get("content-security-policy")||"").includes("frame-ancestors 'none'"));
+    assert.equal(homepage.headers.get("referrer-policy"),"no-referrer");
     const createdResponse=await fetch(base+"/api/tabs",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:"Alex",title:"Lunch and travel",currency:"KES"})});
     assert.equal(createdResponse.status,201);
     const created=await createdResponse.json();
