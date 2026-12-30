@@ -19,6 +19,9 @@ test("two participants can create, confirm and settle a tab", { timeout:90000 },
       await new Promise(resolve=>setTimeout(resolve,500));
     }
     assert.equal(ready,true,"local Worker did not start");
+    const homepage=await fetch(base+"/");
+    assert.equal(homepage.status,200);
+    assert.match(await homepage.text(),/Start a shared tab/);
     const createdResponse=await fetch(base+"/api/tabs",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:"Alex",title:"Lunch and travel",currency:"KES"})});
     assert.equal(createdResponse.status,201);
     const created=await createdResponse.json();
@@ -27,6 +30,10 @@ test("two participants can create, confirm and settle a tab", { timeout:90000 },
     assert.match(ownerKey,/^[a-f0-9]{64}$/);
     assert.match(guestKey,/^[a-f0-9]{64}$/);
     const endpoint=base+"/api/tabs/"+created.tabId;
+    const invalid=await fetch(endpoint,{headers:{authorization:"Bearer "+"0".repeat(64)}});
+    assert.equal(invalid.status,401);
+    const renamed=await fetch(endpoint+"/profile",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+guestKey},body:JSON.stringify({name:"Sam"})});
+    assert.equal(renamed.status,200);
     const add=async(key,kind,amountMinor,note)=>fetch(endpoint+"/entries",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+key},body:JSON.stringify({kind,amountMinor,currency:"KES",note})});
     const ownerReview=async(key,entryId,action)=>fetch(endpoint+"/entries/"+entryId+"/"+action,{method:"POST",headers:{authorization:"Bearer "+key}});
     const entryResponse=await add(ownerKey,"iou",10000,"Lunch");
