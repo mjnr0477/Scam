@@ -23,7 +23,11 @@ async function getSnapshot(env, u) {
     env.DB.prepare("SELECT id,display_name FROM participants WHERE tab_id=? ORDER BY created_at").bind(u.tab_id).all()
   ]);
   const balances = {};
-  for (const e of entries.results) if (e.status === "confirmed") balances[e.currency] = (balances[e.currency] || 0) + (e.kind === "iou" ? 1 : -1) * e.amount_minor;
+  for (const e of entries.results) if (e.status === "confirmed") {
+    const direction = e.created_by === u.participant_id ? -1 : 1;
+    const kindSign = e.kind === "iou" ? 1 : -1;
+    balances[e.currency] = (balances[e.currency] || 0) + direction * kindSign * e.amount_minor;
+  }
   return { tab:{id:u.tab_id,title:u.title,currency:u.currency,status:u.status}, me:{id:u.participant_id,name:u.display_name}, participants:people.results, entries:entries.results, balances };
 }
 async function handle(req, env) {
@@ -41,7 +45,7 @@ async function handle(req, env) {
       env.DB.prepare("INSERT INTO participants(id,tab_id,display_name,capability_hash,created_at) VALUES(?,?,?,?,?)").bind(a,tabId,name,await sha(keyA),now),
       env.DB.prepare("INSERT INTO participants(id,tab_id,display_name,capability_hash,created_at) VALUES(?,?,?,?,?)").bind(b,tabId,"Guest",await sha(keyB),now)
     ]);
-    return json({tabId,ownerUrl:"/tab/"+tabId+"?key="+keyA,inviteUrl:"/tab/"+tabId+"?key="+keyB},201);
+    return json({tabId,ownerUrl:"/tab/"+tabId+"#key="+keyA,inviteUrl:"/tab/"+tabId+"#key="+keyB},201);
   }
   const tabPath=path.match(/^\/api\/tabs\/([0-9a-f-]+)$/i), entriesPath=path.match(/^\/api\/tabs\/([0-9a-f-]+)\/entries$/i), action=path.match(/^\/api\/tabs\/([0-9a-f-]+)\/entries\/([0-9a-f-]+)\/(confirm|dispute)$/i);
   const u=await identify(req,env); if (!u) return fail("This private link is invalid or has expired.",401);
