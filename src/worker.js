@@ -1,3 +1,4 @@
+import { calculateBalances, isValidMinorAmount } from "./domain.js";
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "content-type,authorization" };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, ...CORS } });
@@ -22,12 +23,7 @@ async function getSnapshot(env, u) {
     env.DB.prepare("SELECT e.id,e.kind,e.amount_minor,e.currency,e.note,e.status,e.created_at,e.updated_at,e.created_by,p.display_name creator_name,cp.display_name confirmed_by_name FROM entries e JOIN participants p ON p.id=e.created_by LEFT JOIN participants cp ON cp.id=e.confirmed_by WHERE e.tab_id=? ORDER BY e.created_at DESC").bind(u.tab_id).all(),
     env.DB.prepare("SELECT id,display_name FROM participants WHERE tab_id=? ORDER BY created_at").bind(u.tab_id).all()
   ]);
-  const balances = {};
-  for (const e of entries.results) if (e.status === "confirmed") {
-    const direction = e.created_by === u.participant_id ? -1 : 1;
-    const kindSign = e.kind === "iou" ? 1 : -1;
-    balances[e.currency] = (balances[e.currency] || 0) + direction * kindSign * e.amount_minor;
-  }
+  const balances = calculateBalances(entries.results, u.participant_id);
   return { tab:{id:u.tab_id,title:u.title,currency:u.currency,status:u.status}, me:{id:u.participant_id,name:u.display_name}, participants:people.results, entries:entries.results, balances };
 }
 async function handle(req, env) {
@@ -54,7 +50,7 @@ async function handle(req, env) {
   if (entriesPath && req.method === "POST") {
     const d=await readBody(req); if (!d) return fail("Send valid JSON.");
     const amount=Number(d.amountMinor), kind=d.kind, currency=clean(d.currency || u.currency,3).toUpperCase();
-    if (!Number.isSafeInteger(amount) || amount<1 || amount>100000000000) return fail("Enter a valid amount greater than zero.");
+    if (!isValidMinorAmount(amount)) return fail("Enter a valid amount greater than zero.");
     if (!["iou","repayment"].includes(kind) || !/^[A-Z]{3}$/.test(currency)) return fail("Invalid entry type or currency.");
     const entryId=makeId(), now=new Date().toISOString();
     await env.DB.prepare("INSERT INTO entries(id,tab_id,created_by,kind,amount_minor,currency,note,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,'pending',?,?)").bind(entryId,u.tab_id,u.participant_id,kind,amount,currency,clean(d.note,180),now,now).run();
