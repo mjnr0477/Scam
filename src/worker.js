@@ -45,7 +45,16 @@ async function handle(req, env) {
   }
   const tabPath=path.match(/^\/api\/tabs\/([0-9a-f-]+)$/i), entriesPath=path.match(/^\/api\/tabs\/([0-9a-f-]+)\/entries$/i), action=path.match(/^\/api\/tabs\/([0-9a-f-]+)\/entries\/([0-9a-f-]+)\/(confirm|dispute)$/i);
   const u=await identify(req,env); if (!u) return fail("This private link is invalid or has expired.",401);
-  if (u.tab_id !== (tabPath?.[1] || entriesPath?.[1] || action?.[1])) return fail("This link does not belong to this tab.",403);
+  if (u.tab_id !== (tabPath?.[1] || entriesPath?.[1] || action?.[1] || profilePath?.[1])) return fail("This link does not belong to this tab.",403);
+  const profilePath=path.match(/^\\/api\\/tabs\\/([0-9a-f-]+)\\/profile$/i);
+  if (profilePath && req.method === "POST") {
+    const d=await readBody(req), name=clean(d?.name,40);
+    if (!name) return fail("Enter a name.");
+    const duplicate=await env.DB.prepare("SELECT id FROM participants WHERE tab_id=? AND display_name=? AND id<>?").bind(u.tab_id,name,u.participant_id).first();
+    if (duplicate) return fail("That name is already being used in this tab.",409);
+    await env.DB.prepare("UPDATE participants SET display_name=? WHERE id=? AND tab_id=?").bind(name,u.participant_id,u.tab_id).run();
+    return json({name});
+  }
   if (tabPath && req.method === "GET") return json(await getSnapshot(env,u));
   if (entriesPath && req.method === "POST") {
     const d=await readBody(req); if (!d) return fail("Send valid JSON.");
