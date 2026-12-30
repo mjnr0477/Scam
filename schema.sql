@@ -6,3 +6,5 @@ CREATE TABLE IF NOT EXISTS audit_events (id TEXT PRIMARY KEY,tab_id TEXT NOT NUL
 CREATE INDEX IF NOT EXISTS idx_participants_tab ON participants(tab_id);
 CREATE INDEX IF NOT EXISTS idx_entries_tab_created ON entries(tab_id,created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_tab_created ON audit_events(tab_id,created_at);
+
+CREATE TABLE IF NOT EXISTS deletion_requests (tab_id TEXT PRIMARY KEY REFERENCES tabs(id) ON DELETE CASCADE,requested_by TEXT NOT NULL REFERENCES participants(id),created_at TEXT NOT NULL);
