@@ -30,6 +30,7 @@ async function getSnapshot(env, u) {
 async function handle(req, env) {
   if (req.method === "OPTIONS") return new Response(null,{status:204,headers:CORS});
   const url = new URL(req.url), path = url.pathname;
+  if (!path.startsWith("/api/")) return new Response(null,{status:404});
   if (path === "/api/health") return json({ok:true,service:"tabwise-api",version:"0.1.0"});
   if (path === "/api/tabs" && req.method === "POST") {
     const data = await readBody(req); if (!data) return fail("Send valid JSON.");
