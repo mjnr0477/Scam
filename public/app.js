@@ -29,3 +29,4 @@ $("#deletion-panel").addEventListener("click",async e=>{
   if(e.target.id==="request-delete"){if(!confirm("Ask the other participant to approve permanent deletion of this tab and its history?"))return;try{await api("/api/tabs/"+state.tabId+"/deletion",{method:"POST",body:JSON.stringify({action:"request"})});await refresh();notice("Deletion request sent for their approval.");}catch(err){notice(err.message);}}
   if(e.target.id==="confirm-delete"){if(!confirm("Permanently delete this tab and all its records? This cannot be undone."))return;try{await api("/api/tabs/"+state.tabId+"/deletion",{method:"POST",body:JSON.stringify({action:"confirm"})});localStorage.removeItem("tabwise-key:"+state.tabId);localStorage.removeItem("tabwise-invite:"+state.tabId);location.href="/";}catch(err){notice(err.message);}}
 });
+$("#print-button").addEventListener("click",()=>window.print());
