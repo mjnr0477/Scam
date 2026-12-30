@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><meta name="description" content="A simple shared money tab. No app install or account required.">
+<meta name="referrer" content="no-referrer">
+<title>Tabwise — keep money clear</title><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/" aria-label="Tabwise home"><span class="brand-mark">T</span> tabwise</a><span class="top-note">A clear record between two people</span></header>
+<main id="app" class="shell">
+<section id="home" class="hero">
+<div class="eyebrow">NO SIGN-UP · NO INSTALL · JUST A SHARED RECORD</div>
+<h1>Money between people.<br><span>Clear, not complicated.</span></h1>
+<p class="lead">Keep a simple running record of what you owe each other. Share one private link. Both people stay in control of what gets counted.</p>
+<div class="panel create-panel">
+<h2>Start a shared tab</h2>
+<form id="create-form">
+<label for="your-name">Your name</label><input id="your-name" name="name" maxlength="40" autocomplete="name" placeholder="e.g. Alex" required>
+<label for="tab-title">What is this tab for? <span class="muted">optional</span></label><input id="tab-title" name="title" maxlength="70" placeholder="e.g. Shared expenses">
+<div class="form-row"><div><label for="currency">Currency</label><select id="currency" name="currency"><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option><option>NGN</option><option>UGX</option><option>ZAR</option><option>INR</option><option>GHS</option><option>TZS</option></select></div><button class="primary" type="submit">Create tab <span aria-hidden="true">→</span></button></div>
+<p id="create-error" class="error" role="alert"></p>
+</form>
+</div>
+<div class="trust-row"><span>✓ Private participant links</span><span>✓ Both people confirm</span><span>✓ No payments handled</span></div>
+</section>
+<section id="tab-view" hidden>
+<div class="tab-head"><div><div class="eyebrow">YOUR SHARED TAB</div><h1 id="tab-title-view">Shared tab</h1><p id="people-line" class="muted"></p></div><button id="share-button" class="secondary" type="button">Share invite link</button></div>
+<div class="balance-card"><div class="muted">CURRENT BALANCE</div><div id="balance-value" class="balance">Loading…</div><div id="balance-caption" class="balance-caption"></div><div id="currency-balances" class="currency-balances"></div></div>
+<div class="panel entry-panel"><h2>Add a record</h2><form id="entry-form"><div class="form-row"><div><label for="entry-kind">Type</label><select id="entry-kind"><option value="iou">I owe them</option><option value="repayment">I paid them back</option></select></div><div><label for="entry-amount">Amount</label><input id="entry-amount" inputmode="decimal" placeholder="0.00" required></div></div><label for="entry-note">Note <span class="muted">optional</span></label><input id="entry-note" maxlength="180" placeholder="What was this for?"><button class="primary full" type="submit">Add for confirmation</button><p class="muted tiny">The other person must confirm before this changes the balance.</p><p id="entry-error" class="error" role="alert"></p></form></div>
+<div class="history-head"><h2>Activity</h2><button id="export-button" class="text-button" type="button">Export CSV</button></div><div id="pending-list"></div><div id="history-list" class="history-list"></div>
+<p class="privacy-note">This is a shared record, not a bank account or payment service. Anyone with your private link can act as you. Keep it private.</p>
+</section>
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+</main>
+<footer><span>Tabwise</span><span>Simple records. Clear conversations.</span></footer>
+<script type="module" src="/app.js"></script>
+</body></html>
