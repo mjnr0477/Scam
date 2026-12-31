@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Check suspicious links and messages for common scam warning signs. Private, browser-based guidance for Kenya.">
+  <title>ScamCheck — Pause before you pay</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="ScamCheck home"><span class="brand-mark">S</span> ScamCheck</a>
+    <span class="tag">KENYA-FIRST · PRIVATE CHECK</span>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">STOP · CHECK · VERIFY</p>
+      <h1>Pause before<br><span>you pay or share.</span></h1>
+      <p class="lead">Paste a suspicious message or web address. ScamCheck looks for common warning signs and explains what to verify before you act.</p>
+    </section>
+
+    <section class="checker-card" aria-labelledby="checker-heading">
+      <div class="card-head">
+        <div><p class="eyebrow">MESSAGE & LINK REVIEW</p><h2 id="checker-heading">What did you receive?</h2></div>
+        <span class="private-label">Runs on this device</span>
+      </div>
+      <form id="check-form">
+        <label for="message">Paste the full message or link</label>
+        <textarea id="message" name="message" rows="7" maxlength="12000" placeholder="Paste the SMS, WhatsApp message, job offer, payment request or website address here…" autocomplete="off" spellcheck="false"></textarea>
+        <div class="button-row">
+          <button id="check-button" class="primary" type="submit">Check warning signs <span aria-hidden="true">→</span></button>
+          <button id="clear-button" class="secondary" type="button">Clear</button>
+        </div>
+      </form>
+      <p class="privacy-note"><strong>Private by design:</strong> your pasted text stays in this browser tab. This tool does not upload it, save it or open any link.</p>
+    </section>
+
+    <section id="result" aria-live="polite" aria-atomic="true" hidden></section>
+
+    <section class="guide">
+      <p class="eyebrow">COMMON WARNING SIGNS IN KENYA</p>
+      <div class="guide-grid">
+        <article><span>01</span><h3>Fees before a job or prize</h3><p>Be wary of application, training, registration or release payments demanded before a promised benefit.</p></article>
+        <article><span>02</span><h3>PINs and one-time codes</h3><p>Never hand over your M-PESA PIN, bank PIN, password or OTP to someone who contacts you.</p></article>
+        <article><span>03</span><h3>Urgency and secrecy</h3><p>Threats, countdowns, secrecy and pressure to move to a private chat are reasons to pause and verify.</p></article>
+        <article><span>04</span><h3>Impersonation</h3><p>A familiar logo, caller name, padlock or copied message does not prove who sent it.</p></article>
+      </div>
+    </section>
+
+    <section class="official">
+      <p class="eyebrow">TRUSTED SAFETY GUIDANCE</p>
+      <p>For more help, use established public guidance and report through the relevant service or authority.</p>
+      <a href="https://nc4.go.ke/protect-yourself/online/scams" target="_blank" rel="noopener noreferrer">Kenya National Computer and Cybercrime Coordination Committee (NC4) ↗</a>
+      <a href="https://www.ca.go.ke/our-role-your-protection" target="_blank" rel="noopener noreferrer">Communications Authority of Kenya — consumer protection ↗</a>
+    </section>
+
+    <footer>
+      <strong>ScamCheck is a warning aid, not a guarantee.</strong>
+      <p>A low score is not proof that a message, person or website is safe. This prototype does not yet check live threat-intelligence feeds. If you entered a password or shared a code, change credentials from a trusted device and contact the relevant provider immediately. If you approved or sent money, contact your financial or mobile-money provider immediately.</p>
+    </footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
